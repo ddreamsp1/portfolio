@@ -55,3 +55,7 @@ npx playwright install chromium
 npm run capture
 python3 -m http.server     # y abre http://localhost:8000
 ```
+
+## Licencia
+
+[MIT](./LICENSE).
