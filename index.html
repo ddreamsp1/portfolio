@@ -124,8 +124,8 @@
       .then(r => r.json())
       .then(({ owner = {}, projects = [] }) => {
         document.getElementById("intro").innerHTML = `
-          <div class="eyebrow">${esc(owner.role || "Portfolio")}</div>
-          <h1>${esc(owner.name || "Portfolio")}</h1>
+          ${owner.name ? `<div class="eyebrow">${esc(owner.role || "Portfolio")}</div>` : ""}
+          <h1>${esc(owner.name || owner.role || "Portfolio")}</h1>
           <p>${esc(owner.intro || "")}</p>
           <div class="links">
             ${owner.github ? `<a href="${esc(owner.github)}" target="_blank" rel="noopener">GitHub</a>` : ""}
