@@ -1,0 +1,43 @@
+name: Actualizar capturas
+
+on:
+  workflow_dispatch:            # botón "Run workflow" en la pestaña Actions
+  schedule:
+    - cron: "17 6 * * 1"        # cada lunes a las 06:17 UTC
+  push:
+    branches: [main]
+    paths: [projects.json]      # al añadir o cambiar un proyecto
+
+permissions:
+  contents: write               # para guardar las capturas en el repo
+
+concurrency:
+  group: previews
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run capture
+
+      - name: Guardar capturas si han cambiado
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add previews
+          if git diff --cached --quiet; then
+            echo "Sin cambios en las capturas."
+          else
+            git commit -m "Actualizar capturas del portfolio"
+            git push
+          fi

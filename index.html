@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portfolio · Product Builder</title>
+  <meta name="description" content="Prototipos y demos de producto construidos con IA.">
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --ink: #1b1a17;
+      --muted: #6b675e;
+      --line: #e2ddd2;
+      --card: #ffffff;
+      --accent: #c2410c;
+      --ok: #15803d;
+      --wip: #a16207;
+      --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141311; --ink: #f1eee8; --muted: #a29d92;
+        --line: #2c2a26; --card: #1d1c19; --accent: #fb923c;
+        --ok: #4ade80; --wip: #facc15;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 56px 24px 80px; }
+    header { margin-bottom: 44px; max-width: 680px; }
+    .eyebrow { color: var(--accent); font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+    h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; margin: 8px 0 14px; letter-spacing: -.02em; }
+    header p { color: var(--muted); font-size: 18px; margin: 0 0 18px; }
+    .links a { color: var(--ink); margin-right: 16px; font-weight: 500; text-underline-offset: 3px; }
+
+    .grid { display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column;
+      transition: transform .2s ease, box-shadow .2s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(0,0,0,.10); }
+
+    /* Mini preview con marco de navegador */
+    .preview { display: block; padding: 14px 14px 0; background: linear-gradient(180deg, var(--bg), var(--card)); text-decoration: none; }
+    .frame { border: 1px solid var(--line); border-bottom: 0; border-radius: 10px 10px 0 0; overflow: hidden; background: var(--card); }
+    .bar { display: flex; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+    .bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+    .bar span { margin-left: 8px; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .shot { aspect-ratio: 16 / 10; overflow: hidden; position: relative; }
+    .shot img { position: relative; z-index: 1; width: 100%; display: block; object-fit: cover; object-position: top; height: 100%; transition: transform .5s ease; }
+    .card:hover .shot img { transform: scale(1.03); }
+    .placeholder {
+      position: absolute; inset: 0; display: grid; place-items: center;
+      font-size: 56px; font-weight: 700; color: var(--accent);
+      background: repeating-linear-gradient(135deg, var(--bg) 0 12px, var(--card) 12px 24px);
+    }
+
+    .body { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    h2 { font-size: 20px; margin: 0; letter-spacing: -.01em; }
+    .status { font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .status.ok { color: var(--ok); } .status.wip { color: var(--wip); }
+    .summary { color: var(--muted); margin: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip { font-size: 12px; padding: 3px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+    .chip.ai { border-color: transparent; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-weight: 600; }
+    .actions { margin-top: auto; padding-top: 6px; display: flex; gap: 10px; }
+    .btn { font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 9px; text-decoration: none; }
+    .btn.primary { background: var(--ink); color: var(--bg); }
+    .btn.ghost { border: 1px solid var(--line); color: var(--ink); }
+    .btn.disabled { opacity: .45; pointer-events: none; }
+    footer { margin-top: 56px; color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header id="intro"></header>
+    <main class="grid" id="grid" aria-live="polite"></main>
+    <footer>Capturas actualizadas automáticamente con Playwright y GitHub Actions.</footer>
+  </div>
+
+  <script>
+    const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const host = url => { try { return new URL(url).host; } catch { return "demo próximamente"; } };
+
+    function card(p) {
+      const live = Boolean(p.url);
+      const href = live ? p.url : p.repo;
+      const ok = /publicad|live|online/i.test(p.status || "");
+      const ai = (p.builtWith || []).map(t => `<span class="chip ai">${esc(t)}</span>`).join("");
+      const tags = (p.tags || []).map(t => `<span class="chip">${esc(t)}</span>`).join("");
+      return `
+        <article class="card">
+          <a class="preview" href="${esc(href)}" target="_blank" rel="noopener" aria-label="Abrir ${esc(p.title)}">
+            <div class="frame">
+              <div class="bar"><i></i><i></i><i></i><span>${esc(host(p.url))}</span></div>
+              <div class="shot">
+                <div class="placeholder">${esc((p.title || "?")[0])}</div>
+                <img src="previews/${esc(p.id)}.png" alt="Captura de ${esc(p.title)}" loading="lazy"
+                     onerror="this.remove()">
+              </div>
+            </div>
+          </a>
+          <div class="body">
+            <div class="top">
+              <h2>${esc(p.title)}</h2>
+              ${p.status ? `<span class="status ${ok ? "ok" : "wip"}">● ${esc(p.status)}</span>` : ""}
+            </div>
+            <p class="summary">${esc(p.summary)}</p>
+            <div class="chips">${ai}${tags}</div>
+            <div class="actions">
+              <a class="btn primary ${live ? "" : "disabled"}" href="${esc(p.url || "#")}" target="_blank" rel="noopener">${live ? "Abrir app" : "Demo próximamente"}</a>
+              ${p.repo ? `<a class="btn ghost" href="${esc(p.repo)}" target="_blank" rel="noopener">Código</a>` : ""}
+            </div>
+          </div>
+        </article>`;
+    }
+
+    fetch("projects.json")
+      .then(r => r.json())
+      .then(({ owner = {}, projects = [] }) => {
+        document.getElementById("intro").innerHTML = `
+          <div class="eyebrow">${esc(owner.role || "Portfolio")}</div>
+          <h1>${esc(owner.name || "Portfolio")}</h1>
+          <p>${esc(owner.intro || "")}</p>
+          <div class="links">
+            ${owner.github ? `<a href="${esc(owner.github)}" target="_blank" rel="noopener">GitHub</a>` : ""}
+            ${owner.linkedin ? `<a href="${esc(owner.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>` : ""}
+          </div>`;
+        document.getElementById("grid").innerHTML = projects.map(card).join("");
+      })
+      .catch(() => {
+        document.getElementById("grid").innerHTML = "<p>No se pudo cargar projects.json. Ábrelo con un servidor (no como archivo local).</p>";
+      });
+  </script>
+</body>
+</html>

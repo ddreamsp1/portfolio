@@ -1,0 +1,41 @@
+{
+  "owner": {
+    "name": "Tu nombre",
+    "role": "Product Manager · Product Builder",
+    "intro": "Prototipos y demos que construyo con IA para validar ideas de producto rápido: del problema a algo que se puede usar.",
+    "github": "https://github.com/ddreamsp1",
+    "linkedin": ""
+  },
+  "projects": [
+    {
+      "id": "guia-viaje-belgica",
+      "title": "Bélgica en Navidad",
+      "summary": "PWA de viaje para el móvil: plan del día, rutas a pie, trenes en directo, tiempo y modo sin conexión.",
+      "url": "https://guia-viaje-belgica.vercel.app/",
+      "repo": "https://github.com/ddreamsp1/guia-viaje-belgica",
+      "tags": ["PWA", "Mobile first", "Offline"],
+      "builtWith": ["Claude Code"],
+      "status": "Publicado"
+    },
+    {
+      "id": "asesor-pc",
+      "title": "Asesor PC",
+      "summary": "Configurador de ordenador de escritorio con esquema 2D interactivo, fichas de componentes y catálogo de piezas.",
+      "url": "",
+      "repo": "https://github.com/ddreamsp1/asesor-pc-v1",
+      "tags": ["Configurador", "Evals"],
+      "builtWith": ["GitHub Copilot"],
+      "status": "En desarrollo"
+    },
+    {
+      "id": "filtroia",
+      "title": "FiltroIA",
+      "summary": "App de práctica con dos cursos: patrones y antipatrones de desarrollo con IA, y seguridad GenAI (OWASP).",
+      "url": "",
+      "repo": "https://github.com/ddreamsp1/AugmentedLingo",
+      "tags": ["Formación", "Quiz"],
+      "builtWith": [],
+      "status": "En desarrollo"
+    }
+  ]
+}
